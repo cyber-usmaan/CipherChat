@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d08">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' ws: wss:; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>CipherChat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l3 3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7L14 4.5a3.5 3.5 0 0 1 5 5L10.5 18a2 2 0 0 1-3-3L15 7.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h13M14 4l4 4-4 4M20 16H7M10 12l-4 4 4 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+</svg>
+
+<section id="login" class="view">
+  <div class="login-wrap">
+    <div class="brand">
+      <div class="brand-row">
+        <span class="mark-box"><svg class="ico mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-lock"/></svg></span>
+        <span class="wordmark">Cipher<em>Chat</em></span>
+      </div>
+      <p class="tagline"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-transfer"/></svg>Chat and transfer securely</p>
+      <hr class="brass-rule">
+      <p class="lede">Private conversations between approved people on this network. Every message is encrypted on your device before it leaves.</p>
+      <ul class="chips">
+        <li><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shield"/></svg>End-to-end encrypted</li>
+        <li><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-key"/></svg>Keys stay on your device</li>
+        <li><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>Approved members only</li>
+      </ul>
+    </div>
+
+    <form id="loginForm" class="card" autocomplete="on">
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-user"/></svg>Sign in</h2>
+      <label>Username
+        <input name="username" required autocomplete="username" autocapitalize="off" spellcheck="false">
+      </label>
+      <label>Password
+        <input name="password" type="password" required autocomplete="current-password">
+      </label>
+      <button id="loginBtn" class="primary" type="submit">Sign in</button>
+      <p id="loginErr" class="error" role="alert"></p>
+      <p class="fine">Accounts are created and approved by the administrator.</p>
+      <a class="drops-link" href="drops.html">
+        <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+        Open Drops (public files)
+      </a>
+    </form>
+  </div>
+</section>
+
+<section id="app" class="view hidden">
+  <aside id="sidebar">
+    <header class="bar side-head">
+      <div id="meAvatar"></div>
+      <div class="grow">
+        <strong id="meName"></strong>
+        <small class="muted"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-lock"/></svg> End-to-end encrypted</small>
+      </div>
+      <span class="badge unread-total hidden" title="Unread messages"></span>
+      <button id="dropsBtn" class="icon-btn" type="button" aria-label="Drops" title="Drops">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+      </button>
+      <button id="logoutBtn" class="icon-btn" type="button" aria-label="Sign out" title="Sign out">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-logout"/></svg>
+      </button>
+    </header>
+    <div class="search-wrap">
+      <div class="field">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search" type="search" placeholder="Search people" aria-label="Search contacts">
+      </div>
+    </div>
+    <ul id="contacts" aria-label="Contacts"></ul>
+  </aside>
+
+  <main id="chat">
+    <header class="bar chat-head">
+      <span class="back-wrap">
+        <button id="backBtn" class="icon-btn back" type="button" aria-label="Back to contacts">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-back"/></svg>
+        </button>
+        <span class="badge unread-total hidden"></span>
+      </span>
+      <div id="peerAvatar"></div>
+      <div class="grow">
+        <strong id="peerName">Select a conversation</strong>
+        <small id="peerStatus" class="muted"></small>
+      </div>
+    </header>
+
+    <div id="messages" aria-live="polite"></div>
+    <div id="typing" class="typing-row" aria-live="polite"></div>
+    <div id="notice" class="muted" role="status"></div>
+
+    <form id="composer" autocomplete="off">
+      <label class="attach" title="Send an encrypted file">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-clip"/></svg>
+        <span class="sr">Attach file</span>
+        <input id="fileInput" type="file" hidden>
+      </label>
+      <textarea id="text" rows="1" maxlength="4000" placeholder="Write a message" aria-label="Message"></textarea>
+      <button type="submit" class="send" aria-label="Send message">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-send"/></svg>
+      </button>
+    </form>
+  </main>
+<section id="dropsPanel" class="drops hidden" aria-label="Drops">
+  <header class="bar">
+    <button id="dropsClose" class="icon-btn" type="button" aria-label="Close drops" title="Close">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-back"/></svg>
+    </button>
+    <div class="grow">
+      <strong>Drops</strong>
+      <small class="muted">Public files for everyone on this network</small>
+    </div>
+  </header>
+  <div class="drops-body">
+    <label id="dropZone" class="drop-zone">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>
+      <strong>Drop a file here, or click to choose</strong>
+      <span class="muted">Up to 500 MiB. Expires after 7 days.</span>
+      <input id="dropInput" type="file" hidden>
+    </label>
+    <p class="notice">Drops are public and not encrypted. Anyone on this network, including people without an account, can download them. Do not upload private information.</p>
+    <div id="dropProgress" class="hidden drop-progress">
+      <progress id="dropBar" max="100" value="0"></progress>
+      <small id="dropPct" class="muted"></small>
+    </div>
+    <p id="dropMsg" class="fine" role="status"></p>
+    <ul id="dropList" class="drop-list" aria-label="Shared files"></ul>
+  </div>
+</section>
+</section>
+
+<a class="stack-link" href="stack.html">
+  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-info"/></svg>
+  <span>CipherChat - Stack Overview</span>
+</a>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

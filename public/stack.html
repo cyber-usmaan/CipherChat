@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d08">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CipherChat - Stack Overview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="doc-page">
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l3 3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h13M14 4l4 4-4 4M20 16H7M10 12l-4 4 4 4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-2h14v2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+</svg>
+
+<main class="doc">
+  <header class="doc-top">
+    <a class="back-link" href="index.html">
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-back"/></svg>
+      Back to chat
+    </a>
+  </header>
+
+  <section class="doc-hero">
+    <div class="brand-row">
+      <span class="mark-box"><svg class="ico mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-lock"/></svg></span>
+      <h1>CipherChat - Stack Overview</h1>
+    </div>
+    <p class="tagline"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-transfer"/></svg>Chat and transfer securely</p>
+    <p class="lede">How CipherChat encrypts, exchanges keys, secures transport, stores data, and what it does not protect against. Every figure below is taken from the project code, version 2.0.0.</p>
+  </section>
+
+  <section class="doc-card">
+    <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg>Architecture</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>File</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>Server</td><td><code>server.js</code></td><td>Express HTTP server and Socket.IO relay, listening on <code>0.0.0.0:3000</code> (override with <code>PORT</code>)</td></tr>
+          <tr><td>Account store</td><td><code>lib/store.js</code></td><td>Database access, password hashing, key generation, key wrapping</td></tr>
+          <tr><td>Admin tool</td><td><code>admin.js</code></td><td>Add, approve, suspend, revoke, and list users; stop the server</td></tr>
+          <tr><td>Client</td><td><code>public/app.js</code></td><td>Sign-in, key unlock, key agreement, encryption, history, file transfer</td></tr>
+          <tr><td>Login and workspace</td><td><code>public/index.html</code></td><td>Sign-in screen and chat layout</td></tr>
+          <tr><td>Styles</td><td><code>public/style.css</code></td><td>Theme, responsive layout, animation</td></tr>
+          <tr><td>This page</td><td><code>public/stack.html</code></td><td>Stack reference</td></tr>
+          <tr><td>Accounts</td><td><code>data/db.json</code></td><td>Users, password hashes, public keys, wrapped private keys</td></tr>
+          <tr><td>History</td><td><code>data/messages.jsonl</code></td><td>Encrypted text messages, one JSON record per line</td></tr>
+          <tr><td>Certificate</td><td><code>data/cert.pem</code>, <code>data/key.pem</code></td><td>TLS certificate and key, enabled by <code>TLS_CERT</code> and <code>TLS_KEY</code></td></tr>
+          <tr><td>Drops</td><td><code>lib/drops.js</code>, <code>public/drops.html</code>, <code>public/drops.js</code></td><td>Public file sharing. Signed-in users upload, anyone downloads. 500 MiB per file, 5 GiB total, 7-day expiry. Files are plain, not encrypted</td></tr>
+          <tr><td>Self-test</td><td><code>test/crypto-check.js</code></td><td>11 checks of the key and cipher logic</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="doc-card">
+    <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-lock"/></svg>Encryption standards</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Purpose</th><th>Standard and parameters</th></tr></thead>
+        <tbody>
+          <tr><td>Key agreement</td><td>X25519 elliptic-curve Diffie-Hellman, 256-bit keys, 256-bit shared secret</td></tr>
+          <tr><td>Key derivation</td><td>HKDF with SHA-256. Salt: the two usernames sorted and joined with <code>|</code>. Info: <code>lan-chat/v2 AES-256-GCM</code>. Output: 256-bit AES key</td></tr>
+          <tr><td>Message and file cipher</td><td>AES-256-GCM, fresh 96-bit random IV per message or chunk, 128-bit authentication tag</td></tr>
+          <tr><td>Authenticated data</td><td>Messages: <code>msg|sender|recipient|messageId|timestamp</code>. File chunks: <code>file|sender|recipient|fileId|chunkIndex</code>. Changing any field makes decryption fail</td></tr>
+          <tr><td>File transfer</td><td>256 KiB chunks (262,144 bytes), 100 MiB maximum, SHA-256 over the full file checked before download</td></tr>
+          <tr><td>Private key at rest</td><td>AES-256-GCM, 256-bit key from PBKDF2-HMAC-SHA256, 200,000 iterations, 16-byte salt, 12-byte IV</td></tr>
+          <tr><td>Password storage</td><td>scrypt, N=16384, r=8, p=1, 64-byte hash, 16-byte salt, compared in constant time</td></tr>
+          <tr><td>Key fingerprint</td><td>SHA-256 of the public key, first 128 bits (32 hex characters), shown in groups of 4</td></tr>
+          <tr><td>Session token</td><td>32 random bytes (256 bits), base64url, 2-hour lifetime</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="doc-card">
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-key"/></svg>Key exchange</h2>
+      <ol class="steps">
+        <li><strong>Creation.</strong> <code>admin.js add</code> calls <code>newIdentity()</code> in <code>lib/store.js</code>, which generates an X25519 key pair. The public key is stored as base64 SPKI. The private key is stored as PKCS#8, wrapped with the password-derived key.</li>
+        <li><strong>Login.</strong> The server checks the password with scrypt. On success it returns the wrapped key and the profile. <code>passwordHash</code> is never sent.</li>
+        <li><strong>Unlock.</strong> The browser derives a PBKDF2 key from the password, decrypts the PKCS#8 bytes with AES-GCM, and imports them as a non-extractable X25519 key.</li>
+        <li><strong>Agreement.</strong> For each contact, the browser imports the contact's public key and computes the 256-bit shared secret.</li>
+        <li><strong>Derivation.</strong> HKDF-SHA256 turns the secret into an AES-256-GCM key. Both users compute the same key, cached in memory for the session.</li>
+        <li><strong>Remember.</strong> The unlocked key is saved in IndexedDB (database <code>lan-chat</code>, store <code>keys</code>) so a reload does not need the password.</li>
+      </ol>
+      <p class="note">Keys are long-term per user, so there is no forward secrecy. See Drawbacks.</p>
+    </section>
+
+    <section class="doc-card">
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-network"/></svg>TLS and transport</h2>
+      <p>Without <code>TLS_CERT</code> and <code>TLS_KEY</code> the server runs plain HTTP. With both set, it runs HTTPS through Node's <code>https</code> module.</p>
+      <p>The certificate is self-signed, RSA 2048-bit, valid for 365 days, and created with <code>openssl req -x509</code>. It lists the hotspot IP and <code>localhost</code> as Subject Alternative Names.</p>
+      <p>Node's default minimum is TLS 1.2. TLS 1.3 is used when both ends support it. The session cookie gets the <code>Secure</code> flag only when TLS is on.</p>
+      <p>Socket.IO uses WebSocket with polling fallback on the same server. Frames are capped at 8,000,000 bytes (<code>maxHttpBufferSize</code>). All responses send <code>X-Content-Type-Options: nosniff</code> and <code>Referrer-Policy: no-referrer</code>.</p>
+    </section>
+  </div>
+
+  <section class="doc-card">
+    <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-database"/></svg>Database management</h2>
+    <ul class="list">
+      <li><code>data/db.json</code> holds the users. Each user has <code>username</code>, <code>displayName</code>, <code>role</code> (user or admin), <code>status</code> (pending, approved, suspended, revoked), <code>color</code>, <code>passwordHash</code>, <code>publicKey</code>, <code>fingerprint</code>, <code>wrappedKey</code> (salt, iv, ct), and <code>createdAt</code>. Only <code>admin.js</code> writes it. Writes go to a <code>.tmp</code> file that is then renamed, so a half-written file is never read. The file is created with mode 0600.</li>
+      <li>The server reads <code>db.json</code> on every login and relayed message, and every 5,000 ms for the revocation sweep. Changes take effect without a restart.</li>
+      <li><code>data/messages.jsonl</code> is append-only. Each line holds <code>id</code>, <code>from</code>, <code>to</code>, <code>ts</code>, <code>iv</code>, and <code>ct</code>. At startup the server loads the file and keeps the latest 500 messages per conversation in memory. The file is never trimmed, so deleting it erases the history.</li>
+      <li>Held in memory only: sessions, presence, the offline queue (up to 500 text messages per user), and failed-login counters. A restart clears all of them.</li>
+      <li>In the browser, the IndexedDB database <code>lan-chat</code> holds the non-extractable private key. Decrypted messages live only in page memory and are rebuilt from the server on each load.</li>
+    </ul>
+  </section>
+
+  <div class="grid-2">
+    <section class="doc-card">
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-cpu"/></svg>Tech stack</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td>Runtime</td><td>Node.js 18 or newer</td></tr>
+            <tr><td>Web server</td><td>Express 4.19.2 (<code>^4.19.2</code>)</td></tr>
+            <tr><td>Realtime</td><td>Socket.IO 4.7.x (<code>^4.7.5</code>), client served from <code>/socket.io/socket.io.js</code></td></tr>
+            <tr><td>Encryption</td><td>Browser WebCrypto: X25519, HKDF, AES-GCM, PBKDF2, SHA-256. Node crypto for key generation and scrypt</td></tr>
+            <tr><td>Storage</td><td>IndexedDB for keys. JSON files for accounts and history</td></tr>
+            <tr><td>Front end</td><td>Plain HTML5, CSS3, vanilla JavaScript. No framework, no build step, no external CDN or fonts</td></tr>
+            <tr><td>Icons</td><td>Inline SVG sprite</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="doc-card">
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-shield"/></svg>Security features</h2>
+      <ul class="list tick">
+        <li><strong>End-to-end encryption.</strong> The server relays and stores ciphertext only.</li>
+        <li><strong>Authenticated encryption.</strong> Changing the ciphertext, IV, or message context makes decryption fail.</li>
+        <li><strong>Manual approval.</strong> Accounts cannot sign in until an admin approves them. Suspended or revoked users are disconnected within 5 seconds.</li>
+        <li><strong>Password protection.</strong> scrypt hashes, a 10-character minimum, and a limit of 10 failed logins per IP in 15 minutes.</li>
+        <li><strong>Private keys.</strong> Wrapped with a PBKDF2-derived key. The browser keeps only a non-extractable copy.</li>
+        <li><strong>Session safety.</strong> The token is in an HttpOnly, SameSite=Strict cookie with a 2-hour lifetime, rechecked against the account status.</li>
+        <li><strong>Browser hardening.</strong> Content-Security-Policy restricts scripts and styles to the same origin. No inline scripts. Text is rendered with <code>textContent</code>.</li>
+        <li><strong>File safety.</strong> Each chunk is encrypted, the SHA-256 is verified before download, and files are never rendered in the page.</li>
+        <li><strong>Minimal server.</strong> Accounts can only be created with the CLI. The server exposes no admin API.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="doc-card">
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-user"/></svg>How to use</h2>
+      <h3>Admin (PowerShell, project folder)</h3>
+      <ol class="steps">
+        <li><code>node admin.js add &lt;username&gt; "&lt;Display Name&gt;" &lt;password&gt;</code> creates a pending account.</li>
+        <li><code>node admin.js approve &lt;username&gt;</code> lets the user sign in.</li>
+        <li><code>npm start</code>, with <code>TLS_CERT</code> and <code>TLS_KEY</code> set for HTTPS.</li>
+      </ol>
+      <h3>Users</h3>
+      <ol class="steps">
+        <li>Open <code>https://&lt;hotspot-ip&gt;:3000</code>, or <code>http://</code> without TLS. Accept the certificate warning once.</li>
+        <li>Sign in with your username and password.</li>
+        <li>Pick a contact. Their key fingerprint shows under their name.</li>
+        <li>Type and press Enter. Shift+Enter adds a new line. Messages can be up to 4,000 characters.</li>
+        <li>Use the paperclip to send a file of up to 100 MiB. Both users must be online.</li>
+        <li>A reload keeps you signed in. Sign out removes the key from this device.</li>
+      </ol>
+    </section>
+
+    <section class="doc-card warn">
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg>Drawbacks</h2>
+      <ul class="list">
+        <li><strong>Server-assisted key custody.</strong> The server holds every wrapped private key and receives each password at login, so the host can decrypt any user's keys.</li>
+        <li><strong>No forward secrecy.</strong> Keys are long-term. A stolen private key exposes that user's past messages in <code>messages.jsonl</code>.</li>
+        <li><strong>No fingerprint verification.</strong> Fingerprints are shown but never compared, so a malicious server could swap keys undetected.</li>
+        <li><strong>Plain HTTP by default.</strong> Without TLS, passwords cross the LAN in clear text. Self-signed certificates trigger browser warnings.</li>
+        <li><strong>In-memory state.</strong> A restart signs everyone out and clears the offline queue.</li>
+        <li><strong>Files are not stored.</strong> Both users must be online, transfers cannot resume, and files disappear on reload.</li>
+        <li><strong>Unread counts reset</strong> on reload.</li>
+        <li><strong>Metadata is visible.</strong> The server sees who talks to whom, when, and approximate message sizes.</li>
+        <li><strong>Unbounded history file.</strong> <code>messages.jsonl</code> grows without limit. There is no per-message deletion, and only the latest 500 messages per conversation load.</li>
+        <li><strong>Command-line passwords.</strong> Passwords typed into <code>admin.js</code> can stay in shell history. There is no password change command.</li>
+        <li><strong>Revocation keeps data.</strong> A revoked account stays in <code>db.json</code>, and its past messages remain.</li>
+        <li><strong>Direct messages only.</strong> Group chat is not supported.</li>
+        <li><strong>Browser requirement.</strong> The browser must support X25519 in WebCrypto. Older browsers cannot unlock keys.</li>
+        <li><strong>Drops are not encrypted.</strong> Files in <code>data/drops</code> are stored in plain form and visible to anyone on the network. Use chat for private content.</li>
+        <li><strong>Single-host design.</strong> Built for one laptop on a local hotspot, not for internet deployment.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+</body>
+</html>

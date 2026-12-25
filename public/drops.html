@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d08">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CipherChat - Drops</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="doc-page">
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+</svg>
+
+<main class="doc">
+  <header class="doc-top">
+    <a class="back-link" href="index.html">
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-back"/></svg>
+      Back to sign in
+    </a>
+  </header>
+
+  <section class="doc-hero">
+    <h1>Drops</h1>
+    <p class="tagline"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>Public files for everyone on this network</p>
+  </section>
+
+  <section class="doc-card warn">
+    <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-alert"/></svg>Before you download</h2>
+    <p>Drops are public and not encrypted. Anyone on this network can read them. Files expire after 7 days. Check the SHA-256 value against the one shown by the uploader if the file matters to you.</p>
+  </section>
+
+  <section class="doc-card">
+    <p id="status" class="muted">Loading files…</p>
+    <ul id="list" class="drop-list" aria-label="Shared files"></ul>
+    <p id="empty" class="drop-empty hidden">No files are shared right now.</p>
+  </section>
+</main>
+
+<script src="drops.js"></script>
+</body>
+</html>
