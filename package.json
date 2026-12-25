@@ -1,0 +1,19 @@
+{
+  "name": "lan-e2ee-chat",
+  "version": "2.0.0",
+  "description": "Offline-capable LAN 1-to-1 end-to-end encrypted chat over a laptop hotspot",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "admin": "node admin.js",
+    "stop": "node admin.js stop"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
