@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CipherChat - Project Presentation</title>
+<style>
+:root {
+  --ink: #0a0d08; --body: #232a1e; --muted: #5d6b52; --paper: #ffffff; --soft: #f4f9ef; --line: #d9e6cc;
+  --accent: #73ed02; --accent-deep: #4fae00;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --ease-io: cubic-bezier(.77, 0, .18, 1);
+  /* one type scale for every slide, sized from the viewport */
+  --fs-kicker: clamp(12px, 1vw, 14px);
+  --fs-h2: clamp(30px, min(4.4vw, 8.2vh), 60px);
+  --fs-lede: clamp(15px, min(1.5vw, 2.7vh), 20px);
+  --fs-h3: clamp(16px, min(1.5vw, 2.9vh), 22px);
+  --fs-p: clamp(13px, min(1.15vw, 2.3vh), 16px);
+  --fs-stat: clamp(44px, min(6vw, 13vh), 100px);
+  --gap: clamp(14px, 2.6vh, 28px);
+}
+* { box-sizing: border-box; }
+html { scroll-snap-type: y mandatory; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--body); font: var(--fs-p)/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+/* ---------- Slide frame ---------- */
+.slide {
+  position: relative; height: 100vh; height: 100dvh; min-height: 540px;
+  scroll-snap-align: start; overflow: hidden; background: var(--paper);
+  display: grid; place-items: center;
+  padding: clamp(28px, 6vh, 56px) 6vw clamp(76px, 13vh, 104px);
+}
+.slide.dark { background: var(--ink); color: #e8f2de; }
+.wrap { position: relative; z-index: 1; width: 100%; max-width: 1180px; max-height: 100%; display: flex; flex-direction: column; gap: var(--gap); }
+.wrap.center { align-items: center; text-align: center; }
+.slide.tint { background: var(--soft); }
+.lattice::before {
+  content: ""; position: absolute; inset: -40px; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(115,237,2,.11) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(-45deg, rgba(115,237,2,.11) 0 1px, transparent 1px 28px);
+  animation: latticeDrift 14s ease-in-out infinite alternate;
+}
+@keyframes latticeDrift { to { transform: translate3d(28px, -14px, 0); } }
+.aurora {
+  position: absolute; inset: -15%; z-index: 0; pointer-events: none; filter: blur(44px);
+  background:
+    radial-gradient(closest-side, rgba(115,237,2,.36), transparent 70%) 18% 28% / 46% 62% no-repeat,
+    radial-gradient(closest-side, rgba(115,237,2,.26), transparent 70%) 84% 74% / 40% 54% no-repeat;
+  animation: aurora 20s ease-in-out infinite alternate;
+}
+@keyframes aurora { from { transform: translate3d(-3%, 2%, 0) scale(1); } to { transform: translate3d(4%, -3%, 0) scale(1.08); } }
+.orb {
+  position: absolute; z-index: 0; pointer-events: none; border-radius: 50%; aspect-ratio: 1;
+  width: clamp(140px, 20vw, 300px); left: var(--x); top: var(--y);
+  background: radial-gradient(circle, rgba(115,237,2,.30), transparent 68%);
+  animation: float 18s ease-in-out infinite alternate;
+}
+.slide.dark .orb { background: radial-gradient(circle, rgba(115,237,2,.22), transparent 68%); }
+@keyframes float { to { transform: translate3d(6vw, -6vh, 0) scale(1.18); } }
+.bignum {
+  position: absolute; right: -1.5vw; bottom: -6vh; z-index: 0; pointer-events: none; user-select: none;
+  font: 900 clamp(200px, 34vh, 420px)/.8 var(--serif); letter-spacing: -.06em;
+  color: transparent; -webkit-text-stroke: 2px rgba(10,13,8,.10);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.slide.dark .bignum { -webkit-text-stroke-color: rgba(115,237,2,.25); }
+@keyframes drift { to { transform: translate3d(-2vw, -2vh, 0); } }
+
+/* ---------- Type ---------- */
+h2 { font: 900 var(--fs-h2)/1.02 var(--serif); letter-spacing: -.03em; color: var(--ink); margin: 0;  text-wrap: balance; }
+.slide.dark h2 { color: #fff; }
+h3 { font: 800 var(--fs-h3)/1.2 var(--serif); color: var(--ink); margin: 0 0 6px; }
+.slide.dark h3 { color: #fff; }
+p { margin: 0; font-size: var(--fs-lede); line-height: 1.45; max-width: 60ch; }
+.muted { color: var(--muted); font-size: var(--fs-p); }
+.slide.dark .muted { color: #b5c7a6; }
+strong { font-weight: 800; color: var(--ink); }
+.slide.dark strong { color: #fff; }
+code, .mono { font-family: var(--mono); font-size: .9em; background: var(--soft); color: var(--ink); padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); }
+.kicker {
+  align-self: flex-start; display: inline-block; padding: 9px 15px; font: 900 var(--fs-kicker)/1 var(--sans);
+  letter-spacing: .16em; text-transform: uppercase; background: var(--ink); color: var(--accent); box-shadow: 4px 4px 0 var(--accent);
+}
+.slide.dark .kicker { background: var(--accent); color: var(--ink); box-shadow: 4px 4px 0 #fff; }
+.wordmark { font: 900 clamp(64px, min(9vw, 17vh), 136px)/1 var(--serif); letter-spacing: -.03em; color: var(--ink); }
+.wordmark em { font-style: italic; color: var(--accent-deep); }
+.slide.dark .wordmark { color: #fff; }
+.slide.dark .wordmark em { color: var(--accent); }
+.tagline { display: flex; align-items: center; gap: 12px; font: 800 clamp(18px, min(2vw, 3.6vh), 28px)/1.2 var(--sans); color: var(--ink); }
+.tagline i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px rgba(115,237,2,.25); }
+.slide.dark .tagline { color: #fff; }
+
+/* ---------- Cards and grids ---------- */
+.grid { display: grid; gap: clamp(12px, 1.8vw, 22px); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card {
+  position: relative; background: #fff; border: 2px solid var(--ink); border-radius: clamp(14px, 2vh, 22px);
+  padding: clamp(14px, 2.4vh, 24px) clamp(16px, 1.8vw, 24px); box-shadow: 6px 6px 0 var(--ink);
+  transition: box-shadow .5s var(--ease), transform .6s var(--ease);
+}
+.card:hover { box-shadow: 10px 10px 0 var(--ink); }
+.card.lime { background: var(--accent); }
+.card.lime p, .card.lime .muted { color: #1d2615; }
+.slide.dark .card { background: #111810; border-color: var(--accent); box-shadow: 6px 6px 0 var(--accent); }
+.slide.dark .card:hover { box-shadow: 10px 10px 0 var(--accent); }
+.num {
+  position: relative; display: grid; place-items: center; width: clamp(38px, 4.4vh, 48px); height: clamp(38px, 4.4vh, 48px);
+  border-radius: 50%; background: var(--ink); color: var(--accent); font: 900 var(--fs-p)/1 var(--sans); margin-bottom: 10px;
+}
+.num::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--accent); animation: pulse 2.6s ease-out infinite; }
+@keyframes pulse { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+ul.clean { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(8px, 1.4vh, 14px); }
+ul.clean li { position: relative; padding-left: 26px; font-size: var(--fs-lede); line-height: 1.4; }
+ul.clean li::before { content: ""; position: absolute; left: 0; top: .48em; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); box-shadow: inset 0 0 0 2px var(--ink); }
+ul.clean.no li::before { background: #f2b8a2; box-shadow: none; }
+.stat { font: 900 var(--fs-stat)/.92 var(--serif); color: var(--ink); letter-spacing: -.03em; }
+.slide.dark .stat { color: #fff; }
+
+/* ---------- Diagrams (one scale: viewBox is 1000 units wide) ---------- */
+.dia { width: 100%; height: auto; max-height: 52vh; display: block; overflow: visible; }
+.dia .box { fill: #fff; stroke: var(--ink); stroke-width: 2.6; }
+.dia .box.acc { fill: var(--accent); }
+.dia .box.soft { fill: var(--soft); stroke: #b9cca4; }
+.dia .box.dk { fill: var(--ink); stroke: var(--ink); }
+.dia .t { font: 800 26px var(--sans); fill: var(--ink); }
+.dia .tk { font: 800 26px var(--sans); fill: var(--ink); }
+.dia .tw { font: 800 26px var(--sans); fill: #fff; }
+.dia .s { font: 500 20px var(--sans); fill: var(--muted); }
+.dia .sw { font: 500 20px var(--sans); fill: #d6e3c8; }
+.dia .mono { font: 700 23px var(--mono); fill: var(--ink); }
+.dia .mono-w { font: 700 22px var(--mono); fill: var(--accent); }
+.dia .arr { stroke: var(--ink); stroke-width: 2.6; fill: none; marker-end: url(#ah); }
+.dia .arr.acc { stroke: var(--accent-deep); }
+.dia .dash { stroke: #8a9a7c; stroke-width: 2; stroke-dasharray: 7 7; fill: none; }
+.dia .pkt { opacity: 0; }
+
+/* ---------- Controls, progress, ticker ---------- */
+.progress { position: fixed; top: 0; left: 0; height: 6px; width: 0; z-index: 60; background: linear-gradient(90deg, var(--accent-deep), var(--accent)); box-shadow: 0 0 14px rgba(115,237,2,.8); transition: width 1.2s var(--ease); }
+.controls { position: fixed; right: 26px; bottom: 24px; display: flex; gap: 12px; z-index: 40; }
+.btn {
+  appearance: none; border: 2px solid var(--ink); border-radius: 999px; cursor: pointer; padding: 15px 26px;
+  font: 900 16px/1 var(--sans); color: var(--ink); background: var(--accent); box-shadow: 5px 5px 0 var(--ink);
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease); position: relative; overflow: hidden;
+}
+.btn::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); transform: skewX(-20deg); transition: left .9s var(--ease); }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+.btn:hover::after { left: 130%; }
+.btn.ghost { background: #fff; }
+.btn:disabled { opacity: .4; cursor: default; transform: none; box-shadow: 5px 5px 0 var(--ink); }
+.hud { position: fixed; left: 26px; bottom: 30px; z-index: 40; display: flex; align-items: center; gap: 16px; font: 800 14px var(--sans); color: var(--muted); }
+.dots { display: flex; gap: 7px; }
+.dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; padding: 0; background: var(--line); cursor: pointer; transition: transform .6s var(--ease), background .6s; }
+.dots button.on { background: var(--accent); transform: scale(1.4); box-shadow: inset 0 0 0 2px var(--ink); }
+.ticker { position: absolute; top: 22px; left: -2%; right: -2%; height: 50px; z-index: 2; background: var(--ink); overflow: hidden; display: flex; align-items: center; transform: rotate(-1.5deg); box-shadow: 0 10px 30px -12px rgba(10,13,8,.5); }
+.ticker .track { display: flex; white-space: nowrap; animation: ticker 30s linear infinite; }
+.ticker span { font: 900 19px/1 var(--sans); letter-spacing: .06em; color: var(--accent); padding-right: 4px; }
+.ticker b { color: #fff; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* ---------- Reveal choreography (slow and staged) ---------- */
+.r { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease), transform 1.1s var(--ease); transition-delay: calc(var(--d, 0) * 120ms + 200ms); }
+.slide.in .r { opacity: 1; transform: none; }
+.w { display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(12px); transition: opacity .8s var(--ease), transform .9s var(--ease), filter .8s var(--ease); transition-delay: calc(var(--i, 0) * 45ms + 180ms); }
+.slide.in .w { opacity: 1; transform: none; filter: none; }
+.slide .dia .arr { stroke-dasharray: var(--len, 400); stroke-dashoffset: var(--len, 400); transition: stroke-dashoffset 1.4s var(--ease-io) .7s; }
+.slide.in .dia .arr { stroke-dashoffset: 0; }
+.slide .dia [data-dl] { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.slide.in .dia rect[data-dl] { animation: pop .8s var(--ease) var(--dl, 0s) both; }
+.slide.in .dia text[data-dl] { animation: rise .8s var(--ease) var(--dl, 0s) both; }
+.slide.in .dia rect.acc[data-dl] { animation: pop .8s var(--ease) var(--dl, 0s) both, glow 3.6s ease-in-out 2.4s infinite; }
+.slide.in .dia .pkt { opacity: 1; transition: opacity 1s ease 2.6s; }
+@keyframes pop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes glow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(115,237,2,0)); } 50% { filter: drop-shadow(0 0 14px rgba(115,237,2,.95)); } }
+
+/* ---------- Per-slide transitions (slow, full-frame) ---------- */
+.slide::after { content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none; transform: translateX(-101%); background: linear-gradient(100deg, #73ed02 0%, #c6ff7a 50%, #73ed02 100%); }
+.slide.fx-wipe.wipe::after { animation: sweep 1.5s var(--ease-io) forwards; }
+@keyframes sweep { 0% { transform: translateX(-101%); } 50% { transform: translateX(0); } 100% { transform: translateX(101%); } }
+.slide.fx-iris::after { transform: none; clip-path: circle(0% at 50% 50%); }
+.slide.fx-iris.wipe::after { animation: iris 1.6s var(--ease-io) forwards; }
+@keyframes iris { from { clip-path: circle(150% at 50% 50%); } to { clip-path: circle(0% at 50% 50%); } }
+.slide.fx-curtain::after { transform: translateY(-101%); }
+.slide.fx-curtain.wipe::after { animation: curtain 1.5s var(--ease-io) forwards; }
+@keyframes curtain { 0% { transform: translateY(-101%); } 50% { transform: translateY(0); } 100% { transform: translateY(101%); } }
+.slide.fx-zoom.in { animation: zoomIn 1.7s var(--ease) both; }
+@keyframes zoomIn { from { transform: scale(1.16); filter: blur(10px); opacity: .1; } to { transform: none; filter: none; opacity: 1; } }
+.slide.fx-flip.in { animation: flipIn 1.6s var(--ease) both; transform-origin: 50% 0; }
+@keyframes flipIn { from { transform: perspective(1400px) rotateX(-26deg) translateY(-50px); opacity: 0; } to { transform: none; opacity: 1; } }
+.slide.fx-push.in { animation: pushIn 1.5s var(--ease) both; }
+@keyframes pushIn { from { transform: translateX(14%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .g2, .g3, .g4 { grid-template-columns: 1fr; }
+  .slide { padding: 40px 20px 96px; }
+  .dia { max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .r, .w, .slide .dia [data-dl], .slide .dia .arr { opacity: 1 !important; transform: none !important; filter: none !important; stroke-dashoffset: 0 !important; }
+  .slide::after { display: none; }
+}
+
+/* ---------- Dock: ticker behind the navigation buttons ---------- */
+.dock { position: fixed; right: 22px; bottom: 18px; z-index: 40; width: min(600px, 52vw); height: 66px; border-radius: 999px; background: var(--ink); overflow: hidden; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; box-shadow: 0 14px 30px -14px rgba(10,13,8,.55); }
+.dock-band { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; pointer-events: none; opacity: .9; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%); }
+.dock-band .track { display: flex; white-space: nowrap; animation: ticker 26s linear infinite; }
+.dock-band span { font: 900 14px/1 var(--sans); letter-spacing: .12em; color: var(--accent); padding-right: 6px; }
+.dock-btns { position: relative; z-index: 1; display: flex; gap: 8px; padding: 6px; border-radius: 999px; background: var(--ink); }
+.dock .btn { box-shadow: none; border: 0; padding: 12px 22px; }
+.dock .btn:hover { transform: none; }
+.dock .btn.ghost { background: #fff; color: var(--ink); }
+
+/* ---------- Motion elements ---------- */
+.scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 45; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, var(--accent), transparent); box-shadow: 0 0 18px 2px rgba(115,237,2,.7); }
+.slide.in .scan { animation: scanDown 1.8s var(--ease-io) .15s both; }
+@keyframes scanDown { 0% { top: 0; opacity: 1; } 90% { opacity: .8; } 100% { top: 100%; opacity: 0; } }
+.float-ico { position: absolute; z-index: 0; width: clamp(40px, 6vh, 68px); height: auto; opacity: .22; pointer-events: none; animation: bob 9s ease-in-out infinite alternate; }
+.slide.dark .float-ico { stroke: #73ed02; }
+@keyframes bob { to { transform: translate3d(1.6vw, -2.6vh, 0) rotate(12deg); } }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; background: linear-gradient(105deg, transparent 35%, rgba(115,237,2,.38) 50%, transparent 65%); transform: translateX(-120%); }
+.slide.in .card::before { animation: shine 1.9s var(--ease) 1.1s both; }
+@keyframes shine { to { transform: translateX(120%); } }
+.progress::after { content: ""; position: absolute; top: 0; right: 0; width: 90px; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); animation: shimmer 1.8s linear infinite; }
+@keyframes shimmer { from { transform: translateX(-160px); } to { transform: translateX(0); } }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips span { padding: 10px 16px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; box-shadow: 4px 4px 0 var(--ink); font: 800 var(--fs-p)/1 var(--sans); color: var(--ink); }
+
+/* ---------- Closing video, full screen ---------- */
+.video-slide { padding: 0; display: block; background: #000; }
+.endvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #000; }
+.vid-caption { position: absolute; left: clamp(24px, 5vw, 64px); bottom: clamp(96px, 16vh, 130px); z-index: 2; color: #fff; font: 900 clamp(26px, 3.4vw, 48px)/1.1 var(--serif); background: rgba(10,13,8,.78); padding: .3em .5em; border-radius: 18px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); animation: capIn 1.4s var(--ease) .6s both; }
+.vid-caption span { display: inline-block; font: 900 .42em/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; background: var(--accent); color: var(--ink); padding: .55em .9em; border-radius: 12px; margin-right: 14px; vertical-align: middle; }
+@keyframes capIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<!-- 1. Title -->
+<section class="slide lattice" data-title="Title">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="wrap">
+    <svg class="r" style="--d:0;width:clamp(60px,8vh,84px);height:auto" viewBox="0 0 84 84" aria-hidden="true">
+      <rect x="6" y="6" width="72" height="72" rx="20" fill="#73ed02"/>
+      <circle cx="42" cy="42" r="31" fill="none" stroke="#0a0d08" stroke-width="2" stroke-dasharray="6 7" style="transform-origin:42px 42px;animation:spin 16s linear infinite"/>
+      <rect x="29" y="40" width="26" height="20" rx="4" fill="none" stroke="#0a0d08" stroke-width="3.2"/>
+      <path d="M34 40v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#0a0d08" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <div class="wordmark r" style="--d:1">Cipher<em>Chat</em></div>
+    <p class="tagline r" style="--d:2"><i></i>Chat and transfer securely</p>
+    <p class="r" style="--d:3;max-width:56ch">Private chat and file sharing for a local network or laptop hotspot. Every message is encrypted on the sender's device and only decrypted on the recipient's.</p>
+    <br><text class="t" x="165" y="95" text-anchor="middle"><strong>Cryptographic Design Engineering Project:</strong></text>
+    <p class="muted r" style="--d:4">made by Muhammad Usman Tahir @cyber-usmaan&nbsp;</p>
+  </div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide tint" data-title="The problem">
+  <div class="wrap">
+    <span class="kicker r">The problem</span>
+    <h2 class="r" style="--d:1">A message crosses a server. Who can read it?</h2>
+    <svg class="dia r" style="--d:2" viewBox="0 0 1000 300" role="img" aria-label="Alice encrypts, the server sees only ciphertext, Bob decrypts">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a0d08"/></marker></defs>
+      <rect class="box" x="30" y="40" width="270" height="220" rx="20"/>
+      <text class="t" x="165" y="95" text-anchor="middle">Alice</text>
+      <text class="mono" x="165" y="145" text-anchor="middle" data-type="&quot;Meet at 5&quot;"></text>
+      <text class="s" x="165" y="210" text-anchor="middle">encrypts on her device</text>
+      <rect class="box dk" x="365" y="40" width="270" height="220" rx="20"/>
+      <text class="tw" x="500" y="95" text-anchor="middle">Server</text>
+      <text class="mono-w" x="500" y="145" text-anchor="middle" data-type="x7#Qa9..f2"></text>
+      <text class="sw" x="500" y="210" text-anchor="middle">cannot read it</text>
+      <rect class="box" x="700" y="40" width="270" height="220" rx="20"/>
+      <text class="t" x="835" y="95" text-anchor="middle">Bob</text>
+      <text class="mono" x="835" y="145" text-anchor="middle">"Meet at 5"</text>
+      <text class="s" x="835" y="210" text-anchor="middle">decrypts on his device</text>
+      <path class="arr acc" d="M300 150 L362 150"/>
+      <path class="arr acc" d="M635 150 L697 150"/>
+    </svg>
+    <p class="r" style="--d:3">Alice's message is scrambled on her device. The server only relays scrambled data it cannot understand. Only Bob's device can turn it back into text.</p>
+  </div>
+</section>
+
+<!-- 3. Step 1 Diffie-Hellman -->
+<section class="slide" data-title="Step 1: Diffie-Hellman">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="kicker r">Step 1</span>
+    <h2 class="r" style="--d:1">Step 1: agree a secret without sending it</h2>
+    <svg class="dia r" style="--d:2;max-height:45vh" viewBox="0 0 1000 380" role="img" aria-label="Alice and Bob exchange public keys and both compute the same secret">
+      <rect class="box" x="40" y="30" width="300" height="230" rx="20"/>
+      <text class="t" x="190" y="84" text-anchor="middle">Alice</text>
+      <text class="s" x="190" y="112" text-anchor="middle">private a (secret)</text>
+      <rect class="box acc" x="90" y="134" width="200" height="56" rx="12"/>
+      <text class="tk" x="190" y="170" text-anchor="middle">A = a·G</text>
+      <text class="s" x="190" y="222" text-anchor="middle">public key, shared</text>
+      <rect class="box" x="660" y="30" width="300" height="230" rx="20"/>
+      <text class="t" x="810" y="84" text-anchor="middle">Bob</text>
+      <text class="s" x="810" y="112" text-anchor="middle">private b (secret)</text>
+      <rect class="box acc" x="710" y="134" width="200" height="56" rx="12"/>
+      <text class="tk" x="810" y="170" text-anchor="middle">B = b·G</text>
+      <text class="s" x="810" y="222" text-anchor="middle">public key, shared</text>
+      <path class="arr" d="M345 150 L655 150"/>
+      <path class="arr" d="M655 200 L345 200"/>
+      <text class="s" x="500" y="140" text-anchor="middle">A</text>
+      <text class="s" x="500" y="222" text-anchor="middle">B</text>
+      <path class="dash" d="M190 262 L330 306"/>
+      <path class="dash" d="M810 262 L670 306"/>
+      <rect class="box dk" x="290" y="310" width="420" height="62" rx="18"/>
+      <text class="tw" x="500" y="338" text-anchor="middle">Shared secret = a·b·G</text>
+      <text class="sw" x="500" y="362" text-anchor="middle">both sides compute it, nobody sends it</text>
+    </svg>
+    <p class="r" style="--d:3">Each person has a private key that stays secret and a public key that is shared. Combining your private key with the other person's public key gives both sides the same 256-bit secret. Someone watching sees only public keys, so they cannot compute it.</p>
+  </div>
+</section>
+
+<!-- 4. Step 2 HKDF -->
+<section class="slide tint" data-title="Step 2: HKDF">
+  <div class="wrap">
+    <span class="kicker r">Step 2</span>
+    <h2 class="r" style="--d:1">Step 2: turn the secret into an AES key</h2>
+    <svg class="dia r" style="--d:2" viewBox="0 0 1000 300" role="img" aria-label="HKDF takes the secret and salt to make an AES key">
+      <rect class="box" x="40" y="40" width="270" height="92" rx="16"/>
+      <text class="t" x="175" y="78" text-anchor="middle">Shared secret</text>
+      <text class="s" x="175" y="108" text-anchor="middle">256 bits</text>
+      <rect class="box" x="40" y="168" width="270" height="92" rx="16"/>
+      <text class="t" x="175" y="206" text-anchor="middle">Salt</text>
+      <text class="s" x="175" y="236" text-anchor="middle">both usernames, sorted</text>
+      <rect class="box dk" x="370" y="60" width="300" height="180" rx="22"/>
+      <text class="tw" x="520" y="128" text-anchor="middle">HKDF-SHA256</text>
+      <text class="sw" x="520" y="166" text-anchor="middle">same recipe on both sides</text>
+      <text class="sw" x="520" y="196" text-anchor="middle">so both get the same key</text>
+      <path class="arr" d="M312 86 L368 120"/>
+      <path class="arr" d="M312 214 L368 180"/>
+      <path class="arr acc" d="M672 150 L758 150"/>
+      <rect class="box acc" x="760" y="92" width="210" height="116" rx="18"/>
+      <text class="tk" x="865" y="142" text-anchor="middle">AES-256 key</text>
+      <text class="s" x="865" y="176" text-anchor="middle">one per contact</text>
+    </svg>
+    <p class="r" style="--d:3">The shared secret is not yet a clean key. HKDF, a standard key-derivation function, mixes it with the usernames and a label. The result is a 256-bit AES key that both sides compute identically.</p>
+  </div>
+</section>
+
+<!-- 5. Step 3 AES-GCM -->
+<section class="slide" data-title="Step 3: AES-GCM">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="kicker r">Step 3</span>
+    <h2 class="r" style="--d:1">Step 3: encrypt each message with AES-GCM</h2>
+    <svg class="dia r" style="--d:2;max-height:36vh" viewBox="0 0 1000 320" role="img" aria-label="AES-GCM takes the message, key, random IV and context, and outputs ciphertext and a tag">
+      <rect class="box" x="30" y="24" width="240" height="56" rx="12"/><text class="tk" x="150" y="59" text-anchor="middle">Message</text>
+      <rect class="box" x="30" y="96" width="240" height="56" rx="12"/><text class="tk" x="150" y="131" text-anchor="middle">AES-256 key</text>
+      <rect class="box" x="30" y="168" width="240" height="56" rx="12"/><text class="tk" x="150" y="203" text-anchor="middle">Random IV</text>
+      <rect class="box soft" x="30" y="240" width="240" height="48" rx="12"/><text class="s" x="150" y="270" text-anchor="middle">Context (sender, time)</text>
+      <rect class="box dk" x="330" y="64" width="270" height="190" rx="22"/>
+      <text class="tw" x="465" y="134" text-anchor="middle">AES-GCM</text>
+      <text class="sw" x="465" y="172" text-anchor="middle">encrypt + authenticate</text>
+      <text class="sw" x="465" y="204" text-anchor="middle">a new IV every time</text>
+      <path class="arr" d="M270 52 L330 104"/><path class="arr" d="M270 124 L330 140"/><path class="arr" d="M270 196 L330 176"/><path class="arr" d="M270 264 L330 214"/>
+      <path class="arr acc" d="M600 124 L668 96"/>
+      <path class="arr acc" d="M600 184 L668 212"/>
+      <rect class="box acc" x="670" y="60" width="300" height="72" rx="14"/><text class="tk" x="820" y="104" text-anchor="middle">Ciphertext</text>
+      <rect class="box acc" x="670" y="176" width="300" height="72" rx="14"/><text class="tk" x="820" y="220" text-anchor="middle">Tag (proves no change)</text>
+    </svg>
+    <div class="grid g3 r" style="--d:3">
+      <div class="card"><div class="num">1</div><h3>A fresh IV each time</h3><p class="muted">A random 96-bit nonce per message, so identical messages never look identical.</p></div>
+      <div class="card"><div class="num">2</div><h3>Context is bound in</h3><p class="muted">Sender, recipient, and time are authenticated. A ciphertext cannot be moved to another message.</p></div>
+      <div class="card"><div class="num">3</div><h3>Tampering is detected</h3><p class="muted">The 128-bit tag fails if any byte changes, so the app never shows altered text.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Step 4 flow -->
+<section class="slide gridbg" data-title="Step 4: Sending a message">
+  <div class="wrap">
+    <span class="kicker r">Step 4</span>
+    <h2 class="r" style="--d:1">Step 4: sending a message, end to end</h2>
+    <svg class="dia r" style="--d:2" viewBox="0 0 1000 260" role="img" aria-label="Encrypt on sender, relay through server, store ciphertext, decrypt on recipient">
+      <rect class="box acc" x="20" y="60" width="200" height="140" rx="18"/><text class="tk" x="120" y="112" text-anchor="middle">1 Encrypt</text><text class="s" x="120" y="146" text-anchor="middle">Alice's device</text><text class="s" x="120" y="172" text-anchor="middle">AES-GCM</text>
+      <rect class="box" x="270" y="60" width="200" height="140" rx="18"/><text class="tk" x="370" y="112" text-anchor="middle">2 Relay</text><text class="s" x="370" y="146" text-anchor="middle">server checks Bob</text><text class="s" x="370" y="172" text-anchor="middle">is approved</text>
+      <rect class="box" x="520" y="60" width="200" height="140" rx="18"/><text class="tk" x="620" y="112" text-anchor="middle">3 Store</text><text class="s" x="620" y="146" text-anchor="middle">ciphertext only</text><text class="s" x="620" y="172" text-anchor="middle">history file</text>
+      <rect class="box acc" x="770" y="60" width="210" height="140" rx="18"/><text class="tk" x="875" y="112" text-anchor="middle">4 Decrypt</text><text class="s" x="875" y="146" text-anchor="middle">Bob's device</text><text class="s" x="875" y="172" text-anchor="middle">verifies the tag</text>
+      <path class="arr" d="M220 130 L270 130"/><path class="arr" d="M470 130 L520 130"/><path class="arr" d="M720 130 L770 130"/>
+    </svg>
+    <p class="r" style="--d:3">Readable text exists only in steps 1 and 4, on the two devices. The server stores and relays ciphertext from start to finish.</p>
+  </div>
+</section>
+
+<!-- 7. Features -->
+<section class="slide" data-title="Features">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="kicker r">Features</span>
+    <h2 class="r" style="--d:1">What the app does</h2>
+    <div class="grid g3">
+      <div class="card lime r" style="--d:2"><div class="num">1</div><h3>Private chat</h3><p class="muted">One-to-one, end-to-end encrypted, with typing indicators and live presence.</p></div>
+      <div class="card r" style="--d:3"><div class="num">2</div><h3>Encrypted history</h3><p class="muted">The latest 500 messages per chat are stored as ciphertext and restored after reload.</p></div>
+      <div class="card r" style="--d:4"><div class="num">3</div><h3>Unread counters</h3><p class="muted">Badges on each contact, a sidebar total, and a count in the browser tab title.</p></div>
+      <div class="card r" style="--d:5"><div class="num">4</div><h3>Live file transfer</h3><p class="muted">Files up to 100 MiB, split into encrypted chunks and verified with SHA-256.</p></div>
+      <div class="card lime r" style="--d:6"><div class="num">5</div><h3>Public Drops</h3><p class="muted">Signed-in members upload files. Anyone on the network can download them.</p></div>
+      <div class="card r" style="--d:7"><div class="num">6</div><h3>Admin control</h3><p class="muted">Approve, suspend, or revoke accounts, and change passwords, from the command line.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Security -->
+<section class="slide tint" data-title="Security">
+  <div class="wrap">
+    <span class="kicker r">Security</span>
+    <h2 class="r" style="--d:1">What we protect, and what we do not (yet)</h2>
+    <div class="grid g2">
+      <div class="card lime r" style="--d:2">
+        <h3>We protect</h3>
+        <ul class="clean" style="margin-top:12px"><li>Message content, from the server and the network</li><li>Messages from silent alteration, thanks to tamper detection</li><li>Passwords (hashed with scrypt) and private keys (encrypted at rest)</li><li>Access: only approved users, removable at any time</li></ul>
+      </div>
+      <div class="card r" style="--d:3">
+        <h3>We don't (yet)</h3>
+        <ul class="clean no" style="margin-top:12px"><li>No forward secrecy: a leaked key exposes that user's stored messages</li><li>The host can decrypt keys, because it holds an encrypted copy</li><li>Drops are public and not encrypted</li><li>Key fingerprints are shown but not yet verified by users</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Tests and tech stack -->
+<section class="slide" data-title="Tests and tech stack">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="kicker r">Testing and tech</span>
+    <h2 class="r" style="--d:1">Tests, and what we built with</h2>
+    <div class="grid g2">
+      <div class="card r" style="--d:2">
+        <div class="stat" data-to="11" data-suffix=" / 11">11 / 11</div>
+        <h3 style="margin-top:16px">Cryptography</h3>
+        <p class="muted">Checks that the private key unwraps only with the right password, that both users decrypt, and that tampered data or a third party is rejected.</p>
+      </div>
+      <div class="card lime r" style="--d:3">
+        <div class="stat" data-to="13" data-suffix=" / 13">13 / 13</div>
+        <h3 style="margin-top:16px">Drops endpoints</h3>
+        <p class="muted">Checks that upload needs sign-in, that downloads match their SHA-256 hash, and that only the uploader or an admin can delete.</p>
+      </div>
+    </div>
+    <div class="chips r" style="--d:4">
+      <span>Node.js 18+</span><span>Express + Socket.IO</span><span>Web Crypto API</span><span>Plain HTML, CSS, JS</span>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Closing video (full screen) -->
+<section class="slide video-slide" data-title="Thank you">
+  <video class="endvid" src="That_s_the_end_of_our_presentation_-_hamster__HD_.mp4" playsinline preload="auto" aria-label="Closing video"></video>
+  <div class="vid-caption"><span>Thank You!</span>Questions Welcome</div>
+</section>
+
+<nav class="hud" aria-label="Slide navigation"><span id="counter">1 / 10</span><div class="dots" id="dots"></div></nav>
+<div class="dock">
+  <div class="dock-band" aria-hidden="true"><div class="track"><span>X25519 &bull; HKDF-SHA256 &bull; AES-256-GCM &bull; PBKDF2 &bull; scrypt &bull; TLS &bull; </span><span>X25519 &bull; HKDF-SHA256 &bull; AES-256-GCM &bull; PBKDF2 &bull; scrypt &bull; TLS &bull; </span></div></div>
+  <div class="dock-btns">
+    <button class="btn ghost" id="prev" type="button" aria-label="Previous slide">Previous</button>
+    <button class="btn" id="next" type="button" aria-label="Next slide">Next</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const FX = ['wipe', 'zoom', 'iris', 'flip', 'curtain', 'push'];
+  const OVERLAY = new Set(['wipe', 'iris', 'curtain']);
+  const $ = id => document.getElementById(id);
+  let current = 0, gliding = false;
+
+  // Transitions, oversized numbers, and floating orbs
+  slides.forEach((s, i) => {
+    const name = FX[i % FX.length];
+    s.classList.add('fx-' + name);
+    s.dataset.overlay = OVERLAY.has(name) ? '1' : '';
+    if (!s.classList.contains('video-slide') && s.dataset.title !== 'Title') {
+      const n = document.createElement('span');
+      n.className = 'bignum'; n.setAttribute('aria-hidden', 'true');
+      n.textContent = String(i + 1).padStart(2, '0');
+      s.prepend(n);
+    }
+    if (!reduce && !s.classList.contains('video-slide')) for (let k = 0; k < 2; k++) {
+      const o = document.createElement('span');
+      o.className = 'orb'; o.setAttribute('aria-hidden', 'true');
+      o.style.setProperty('--x', `${(8 + ((i * 37 + k * 53) % 80))}%`);
+      o.style.setProperty('--y', `${(6 + ((i * 29 + k * 41) % 74))}%`);
+      o.style.animationDelay = `${-k * 5}s`;
+      s.prepend(o);
+    }
+  });
+
+  // Motion elements: scan line, floating icons, and pulsing rings on key nodes
+  const ICONS = [
+    '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l3 3"/>',
+    '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/>'
+  ];
+  slides.forEach((s, i) => {
+    if (s.classList.contains('video-slide')) return;
+    const scan = document.createElement('span');
+    scan.className = 'scan'; scan.setAttribute('aria-hidden', 'true');
+    s.prepend(scan);
+    if (reduce) return;
+    [0, 1].forEach(k => {
+      const ic = document.createElementNS(NS, 'svg');
+      ic.setAttribute('viewBox', '0 0 24 24'); ic.setAttribute('class', 'float-ico');
+      ic.setAttribute('fill', 'none'); ic.setAttribute('stroke', '#0a0d08'); ic.setAttribute('stroke-width', '1.6');
+      ic.setAttribute('stroke-linecap', 'round'); ic.setAttribute('stroke-linejoin', 'round');
+      ic.innerHTML = ICONS[(i + k * 2) % ICONS.length];
+      ic.style.left = k ? `${84 + (i % 5)}%` : `${0.8 + (i % 3) * 0.6}%`;
+      ic.style.top = k ? `${12 + ((i * 7) % 30)}%` : `${64 + ((i * 5) % 18)}%`;
+      ic.style.animationDelay = `${-k * 3}s`;
+      s.prepend(ic);
+    });
+  });
+  if (!reduce) slides.forEach(s => s.querySelectorAll('svg.dia').forEach(svg => {
+    svg.querySelectorAll('rect.acc').forEach(r => {
+      const cx = Number(r.getAttribute('x')) + Number(r.getAttribute('width')) / 2;
+      const cy = Number(r.getAttribute('y')) + Number(r.getAttribute('height')) / 2;
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', '14');
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#73ed02'); c.setAttribute('stroke-width', '2.5');
+      const a1 = document.createElementNS(NS, 'animate');
+      a1.setAttribute('attributeName', 'r'); a1.setAttribute('values', '16;72'); a1.setAttribute('dur', '3s'); a1.setAttribute('repeatCount', 'indefinite');
+      const a2 = document.createElementNS(NS, 'animate');
+      a2.setAttribute('attributeName', 'opacity'); a2.setAttribute('values', '.9;0'); a2.setAttribute('dur', '3s'); a2.setAttribute('repeatCount', 'indefinite');
+      c.append(a1, a2);
+      svg.appendChild(c);
+    });
+  }));
+
+  // Split headings into words and the wordmark into letters
+  function split(root, mode) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    let i = 0;
+    nodes.forEach(node => {
+      const frag = document.createDocumentFragment();
+      const parts = mode === 'char' ? node.textContent.split('') : node.textContent.split(/(\s+)/);
+      parts.forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(part); return; }
+        const sp = document.createElement('span');
+        sp.className = 'w'; sp.style.setProperty('--i', i++); sp.textContent = part;
+        frag.append(sp);
+      });
+      node.replaceWith(frag);
+    });
+  }
+  slides.forEach(s => s.querySelectorAll('h2').forEach(h => split(h, 'word')));
+  document.querySelectorAll('.wordmark').forEach(w => split(w, 'char'));
+
+  // Diagrams: staged pop-in, drawn arrows, and packets that travel along them
+  slides.forEach(s => s.querySelectorAll('svg.dia').forEach(svg => {
+    let k = 0;
+    svg.querySelectorAll('rect.box, text').forEach(el => {
+      if (el.closest('defs') || el.hasAttribute('data-type')) { if (el.hasAttribute('data-type')) el.setAttribute('data-dl', ''); return; }
+      el.setAttribute('data-dl', '');
+      el.style.setProperty('--dl', `${(0.45 + k++ * 0.07).toFixed(2)}s`);
+    });
+    svg.querySelectorAll('[data-type]').forEach(el => el.style.setProperty('--dl', `${(0.45 + k++ * 0.07).toFixed(2)}s`));
+    if (reduce) return;
+    svg.querySelectorAll('path.arr').forEach((el, n) => {
+      el.style.setProperty('--len', Math.ceil(el.getTotalLength()));
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('r', '6'); c.setAttribute('class', 'pkt');
+      c.setAttribute('fill', '#73ed02'); c.setAttribute('stroke', '#0a0d08'); c.setAttribute('stroke-width', '1.6');
+      const m = document.createElementNS(NS, 'animateMotion');
+      m.setAttribute('dur', `${(3 + (n % 3) * 0.6).toFixed(1)}s`);
+      m.setAttribute('repeatCount', 'indefinite');
+      m.setAttribute('begin', `${(2.6 + n * 0.4).toFixed(1)}s`);
+      m.setAttribute('path', el.getAttribute('d'));
+      c.appendChild(m); svg.appendChild(c);
+    });
+  }));
+
+  // Typed text
+  function typeIn(el) {
+    const full = el.getAttribute('data-type') || el.textContent;
+    if (reduce) { el.textContent = full; return; }
+    el.textContent = '';
+    let i = 0;
+    const tick = () => { el.textContent = full.slice(0, ++i); if (i < full.length) setTimeout(tick, 110); };
+    setTimeout(tick, 1400);
+  }
+
+  // Count-up numbers
+  function countUp(el) {
+    const to = Number(el.dataset.to), suf = el.dataset.suffix || '';
+    if (reduce) { el.textContent = to + suf; return; }
+    const t0 = performance.now(), dur = 1600;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(to * e) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0' + suf;
+    setTimeout(() => requestAnimationFrame(step), 500);
+  }
+
+  // Progress bar and controls
+  function update() {
+    $('counter').textContent = `${current + 1} / ${total}`;
+    $('prev').disabled = current === 0;
+    $('next').textContent = current === total - 1 ? 'Start again' : 'Next';
+    Array.from($('dots').children).forEach((d, i) => d.classList.toggle('on', i === current));
+    $('progress').style.width = `${((current + 1) / total) * 100}%`;
+  }
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', `Go to ${s.dataset.title || 'slide ' + (i + 1)}`);
+    b.addEventListener('click', () => go(i));
+    $('dots').appendChild(b);
+  });
+
+  // Slow, eased glide to a slide (Next scrolls to the following frame)
+  function glide(target, dur) {
+    const start = window.scrollY, dist = target - start, t0 = performance.now();
+    const root = document.documentElement;
+    gliding = true; root.style.scrollSnapType = 'none';
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      window.scrollTo(0, start + dist * e);
+      if (p < 1) requestAnimationFrame(step);
+      else { root.style.scrollSnapType = 'y mandatory'; gliding = false; enter(slides[current]); }
+    };
+    requestAnimationFrame(step);
+  }
+  function go(i) {
+    current = Math.max(0, Math.min(total - 1, i === total ? 0 : i));
+    update();
+    glide(slides[current].offsetTop, 1100);
+  }
+  $('next').addEventListener('click', () => go(current + 1));
+  $('prev').addEventListener('click', () => go(current - 1));
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(total - 1); }
+  });
+
+  // Entrance: overlay transition, then the content choreography
+  function enter(s) {
+    s.classList.remove('in', 'wipe');
+    void s.offsetWidth;
+    if (s.dataset.overlay) s.classList.add('wipe');
+    s.classList.add('in');
+    setTimeout(() => s.classList.remove('wipe'), 2300);
+    s.querySelectorAll('[data-to]').forEach(countUp);
+    s.querySelectorAll('[data-type]').forEach(typeIn);
+    if (reduce) s.querySelectorAll('[data-type]').forEach(el => el.textContent = el.getAttribute('data-type'));
+    document.querySelectorAll('video').forEach(v => { if (!s.contains(v)) v.pause(); });
+    const vid = s.querySelector('video');
+    if (vid) { vid.currentTime = 0; vid.muted = false; vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); }); }
+  }
+  const io = new IntersectionObserver(entries => {
+    if (gliding) return;
+    entries.forEach(en => {
+      if (en.isIntersecting && en.intersectionRatio >= 0.6) {
+        const i = slides.indexOf(en.target);
+        if (i !== current) { current = i; update(); }
+        enter(en.target);
+      }
+    });
+  }, { threshold: [0.6] });
+  slides.forEach(s => io.observe(s));
+  update();
+  enter(slides[0]);
+})();
+</script>
+</body>
+</html>
